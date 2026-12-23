@@ -21,8 +21,23 @@
 const $=id=>document.getElementById(id);
 const items=[['cp','Chicken Biriyani (plate)',230],['ck','Chicken Biriyani (kg)',1550],['mp','Mutton Biriyani (plate)',350],['mk','Mutton Biriyani (kg)',2400]];
 const qty=id=>Math.max(0,Math.floor(Number($(id).value)||0));
+const keys={cp:'chicken_plate',ck:'chicken_kg',mp:'mutton_plate',mk:'mutton_kg'};
 const total=()=>items.reduce((s,[id,,p])=>s+qty(id)*p,0);
-items.forEach(([id])=>$(id).oninput=()=>$('tot').textContent='Total ₹'+total().toLocaleString('en-IN'));
+const show=()=>$('tot').textContent='Total ₹'+total().toLocaleString('en-IN');
+items.forEach(([id])=>$(id).oninput=show);
+async function loadRates(tries=3){
+ try{
+  const r=await(await fetch('rates.json',{cache:'no-store'})).json();
+  if(!items.every(([id])=>r[keys[id]]>0))throw new Error('bad rates');
+  items.forEach(i=>{i[2]=Number(r[keys[i[0]]]);const l=$(i[0]).previousElementSibling;l.textContent=l.textContent.replace(/₹[\d,]+/,'₹'+i[2].toLocaleString('en-IN'))});
+  show();$('go').disabled=false;$('m').textContent='';
+ }catch(e){
+  console.log(e);
+  if(tries>1)return setTimeout(()=>loadRates(tries-1),1500);
+  $('m').textContent='Please refresh the page, or WhatsApp us on 6380102531';
+ }
+}
+$('go').disabled=true;loadRates();
 for(let i=1,n=0;n<3;i++){const d=new Date();d.setDate(d.getDate()+i);if([5,6,0].includes(d.getDay())){$('dt').add(new Option(d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})));n++}}
 $('go').onclick=()=>{
  const phone=$('ph').value.replace(/\D/g,'').slice(-10);
