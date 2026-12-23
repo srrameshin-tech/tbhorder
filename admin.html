@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>TBH Rates</title>
+<style>:root{color-scheme:light}body{margin:0;background:#0b3d12;font-family:system-ui,sans-serif}main{max-width:420px;margin:auto;padding:16px}h1{color:#ffd60a;text-align:center}section{background:#fff8e1;border-radius:18px;padding:14px}label{display:block;font-weight:600;margin:10px 0 4px;color:#111}input{width:100%;box-sizing:border-box;font-size:18px;padding:10px;border:1px solid #bbb;border-radius:10px}button{width:100%;margin-top:14px;border:0;border-radius:40px;padding:16px;font-size:18px;font-weight:700;background:#128c4a;color:#fff}button:disabled{opacity:.5}#m{color:#ffd60a;text-align:center;min-height:24px}</style></head><body><main>
+<h1>Rate Maathu</h1><section>
+<label>Chicken plate</label><input id="chicken_plate" type="number" inputmode="numeric">
+<label>Chicken 1 kg</label><input id="chicken_kg" type="number" inputmode="numeric">
+<label>Mutton plate</label><input id="mutton_plate" type="number" inputmode="numeric">
+<label>Mutton 1 kg</label><input id="mutton_kg" type="number" inputmode="numeric">
+<div id="tk"><label>Token (oru thadavai mattum)</label><input id="token" type="password" autocomplete="off"></div>
+<button id="save" disabled>Save</button></section><p id="m"></p></main>
+<script>
+const $=id=>document.getElementById(id);
+const K=['chicken_plate','chicken_kg','mutton_plate','mutton_kg'];
+const URL_='https://api.github.com/repos/srrameshin-tech/tbhorder/contents/rates.json';
+const store={get:()=>{try{return localStorage.getItem('tbh_token')||''}catch(e){return ''}},set:v=>{try{v?localStorage.setItem('tbh_token',v):localStorage.removeItem('tbh_token')}catch(e){}}};
+const say=t=>$('m').textContent=t;
+async function gh(token,body){
+ const r=await fetch(URL_,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+ if(!r.ok){const e=new Error('github '+r.status);e.status=r.status;throw e}
+ return r.json();
+}
+async function load(){
+ $('tk').hidden=!!store.get();
+ try{
+  const t=store.get();
+  const d=t?JSON.parse(atob((await gh(t)).content)):await(await fetch('rates.json',{cache:'no-store'})).json();
+  K.forEach(k=>$(k).value=d[k]);$('save').disabled=false;
+ }catch(e){
+  console.log(e);
+  if(e.status===401){store.set('');say('Pudhu token podunga');return load()}
+  say('Page-a marupadi open pannunga');
+ }
+}
+$('save').onclick=async()=>{
+ const token=store.get()||$('token').value.trim();
+ const d={};K.forEach(k=>d[k]=Number($(k).value));
+ if(!token)return say('Token podunga');
+ if(!K.every(k=>Number.isInteger(d[k])&&d[k]>0))return say('Ella rate-um sariya podunga');
+ if(!confirm(K.map(k=>$(k).previousElementSibling.textContent+': ₹'+d[k]).join('\n')))return;
+ $('save').disabled=true;say('Save aagudhu...');
+ for(let n=1;n<=3;n++){
+  try{
+   const {sha}=await gh(token);
+   await gh(token,{message:'Update rates',sha,content:btoa(JSON.stringify(d,null,2)+'\n')});
+   store.set(token);$('tk').hidden=true;say('Save aagiduchu. Konja neram kazhichu order page-la theriyum.');break;
+  }catch(e){
+   console.log(e);
+   if([401,403,404].includes(e.status)){store.set('');$('tk').hidden=false;say('Token sari illa, pudhusa podunga');break}
+   if(n===3)say('Save aagala. Konja neram kazhichu try pannunga');
+   else await new Promise(r=>setTimeout(r,1500));
+  }
+ }
+ $('save').disabled=false;
+};
+load();
+</script></body></html>
