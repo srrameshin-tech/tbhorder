@@ -42,9 +42,11 @@ items.forEach(([id])=>$(id).oninput=show);
 const slots={lunch:['12 – 1 PM','1 – 2 PM','2 – 3 PM'],dinner:['7 – 8 PM','8 – 9 PM','9 – 10 PM']};
 const startHour=[12,13,14,19,20,21];
 const allSlots=Object.values(slots).flat();
+let cfg={};
+// today's slot closes this many hours before it starts
 function slotsFor(r,today){
- const h=new Date().getHours();
- return Object.keys(slots).filter(k=>r[k]!==false).flatMap(k=>slots[k]).filter(x=>!today||startHour[allSlots.indexOf(x)]>h);
+ const d=new Date(),h=d.getHours()+d.getMinutes()/60,cut=Number(r.cutoff??3);
+ return Object.keys(slots).filter(k=>r[k]!==false).flatMap(k=>slots[k]).filter(x=>!today||startHour[allSlots.indexOf(x)]-cut>=h);
 }
 let todayLabel='';
 function fillSlots(r){
@@ -53,6 +55,7 @@ function fillSlots(r){
 }
 // only the current Fri-Sun: days and time slots already over are left out
 function fillDates(r){
+ cfg=r;
  const list=[];todayLabel='';
  for(let i=0;i<14;i++){
   const d=new Date();d.setDate(d.getDate()+i);const w=d.getDay();
@@ -87,6 +90,7 @@ $('go').onclick=async()=>{
  if(!$('nm').value.trim()||!$('tm').value||phone.length!==10||!$('ad').value.trim())return $('m').textContent='Please fill name, 10 digit phone, time and address';
  $('m').textContent='';
  const lines=items.filter(([id])=>qty(id)).map(([id,n,p])=>`${n} x ${qty(id)} = ₹${qty(id)*p}`);
+ if(!slotsFor(cfg,$('dt').value===todayLabel).includes($('tm').value)){fillDates(cfg);return $('m').textContent='That time is closed now. Please choose again'}
  const data={name:$('nm').value.trim(),phone,items:lines.join('; '),total:total(),date:$('dt').value,time:$('tm').value,address:$('ad').value.trim()};
  const key=JSON.stringify(data);if(key!==last){last=key;rid=Date.now()+'-'+Math.random().toString(36).slice(2,8)}
  $('go').disabled=true;$('m').textContent=SCRIPT_URL?'Please wait...':'';
