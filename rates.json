@@ -4,5 +4,5 @@
   "mutton_plate": 350,
   "mutton_kg": 2400,
   "lunch": true,
-  "dinner": true
+  "dinner": false
 }
