@@ -18,6 +18,20 @@
 <a id="wa" target="_blank" rel="noopener" hidden style="display:block;text-align:center;color:#ffd60a;padding:12px" onclick="this.hidden=false">WhatsApp not opened? Tap here</a>
 <p class="s">Porter delivery charge extra • FSSAI 22422011000724</p></main>
 <script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwJDyTBjHTxhXGi9gh8gqfHVcQicJthS2uYpjsbscHCfliC2DUVcIEIt8_UfS2kSSK5/exec'; // Apps Script web app link
+let rid='',last='';
+function orderNo(data){
+ return new Promise(done=>{
+  if(!SCRIPT_URL)return done('');
+  const cb='tbh_'+Date.now(),sc=document.createElement('script');
+  const end=v=>{clearTimeout(timer);window[cb]=()=>{};sc.remove();done(v)};
+  const timer=setTimeout(()=>end(''),10000);
+  window[cb]=r=>end(r&&r.orderId||'');
+  sc.onerror=()=>end('');
+  sc.src=SCRIPT_URL+'?'+new URLSearchParams({...data,callback:cb});
+  document.head.appendChild(sc);
+ });
+}
 const $=id=>document.getElementById(id);
 const items=[['cp','Chicken Biriyani (plate)',230],['ck','Chicken Biriyani (kg)',1550],['mp','Mutton Biriyani (plate)',350],['mk','Mutton Biriyani (kg)',2400]];
 const qty=id=>Math.max(0,Math.floor(Number($(id).value)||0));
@@ -39,13 +53,18 @@ async function loadRates(tries=3){
 }
 $('go').disabled=true;loadRates();
 for(let i=1,n=0;n<3;i++){const d=new Date();d.setDate(d.getDate()+i);if([5,6,0].includes(d.getDay())){$('dt').add(new Option(d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})));n++}}
-$('go').onclick=()=>{
+$('go').onclick=async()=>{
  const phone=$('ph').value.replace(/\D/g,'').slice(-10);
  if(!total())return $('m').textContent='Please choose at least one item';
  if(!$('nm').value.trim()||phone.length!==10||!$('ad').value.trim())return $('m').textContent='Please fill name, 10 digit phone and address';
  $('m').textContent='';
  const lines=items.filter(([id])=>qty(id)).map(([id,n,p])=>`${n} x ${qty(id)} = ₹${qty(id)*p}`);
- const text=['New Order',...lines,`Total: ₹${total()} + Porter charge`,`Name: ${$('nm').value.trim()}`,`Phone: ${phone}`,`Date: ${$('dt').value}`,`Time: ${$('tm').value||'Any'}`,`Address: ${$('ad').value.trim()}`].join('\n');
- const a=$('wa');a.href='https://wa.me/916380102531?text='+encodeURIComponent(text);a.hidden=false;a.click();
+ const data={name:$('nm').value.trim(),phone,items:lines.join('; '),total:total(),date:$('dt').value,time:$('tm').value||'Any',address:$('ad').value.trim()};
+ const key=JSON.stringify(data);if(key!==last){last=key;rid=Date.now()+'-'+Math.random().toString(36).slice(2,8)}
+ $('go').disabled=true;$('m').textContent=SCRIPT_URL?'Please wait...':'';
+ const no=await orderNo({...data,rid});
+ $('go').disabled=false;$('m').textContent='';
+ const text=['New Order',...(no?['Order ID: '+no]:[]),...lines,`Total: ₹${data.total} + Porter charge`,`Name: ${data.name}`,`Phone: ${phone}`,`Date: ${data.date}`,`Time: ${data.time}`,`Address: ${data.address}`].join('\n');
+ const w=$('wa');w.href='https://wa.me/916380102531?text='+encodeURIComponent(text);w.hidden=false;location.href=w.href;
 };
 </script></body></html>
