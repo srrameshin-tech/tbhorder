@@ -40,17 +40,40 @@ const total=()=>items.reduce((s,[id,,p])=>s+qty(id)*p,0);
 const show=()=>$('tot').textContent='Total ₹'+total().toLocaleString('en-IN');
 items.forEach(([id])=>$(id).oninput=show);
 const slots={lunch:['12 – 1 PM','1 – 2 PM','2 – 3 PM'],dinner:['7 – 8 PM','8 – 9 PM','9 – 10 PM']};
+const startHour=[12,13,14,19,20,21];
+const allSlots=Object.values(slots).flat();
+function slotsFor(r,today){
+ const h=new Date().getHours();
+ return Object.keys(slots).filter(k=>r[k]!==false).flatMap(k=>slots[k]).filter(x=>!today||startHour[allSlots.indexOf(x)]>h);
+}
+let todayLabel='';
 function fillSlots(r){
- const t=$('tm');t.length=0;t.add(new Option('Select time',''));
- Object.keys(slots).forEach(k=>{if(r[k]!==false)slots[k].forEach(x=>t.add(new Option(x)))});
- return t.length>1;
+ const t=$('tm'),list=slotsFor(r,$('dt').value===todayLabel);t.length=0;t.add(new Option('Select time',''));
+ list.forEach(x=>t.add(new Option(x)));
+}
+// only the current Fri-Sun: days and time slots already over are left out
+function fillDates(r){
+ const list=[];todayLabel='';
+ for(let i=0;i<14;i++){
+  const d=new Date();d.setDate(d.getDate()+i);const w=d.getDay();
+  if(![5,6,0].includes(w))continue;
+  if(slotsFor(r,i===0).length){
+   const p=n=>String(n).padStart(2,'0');
+   const label=['Sunday','','','','','Friday','Saturday'][w]+', '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear();
+   list.push(label);if(i===0)todayLabel=label;
+  }
+  if(w===0&&list.length)break;
+ }
+ const s=$('dt');s.length=0;list.forEach(x=>s.add(new Option(x)));
+ s.value=list[0]||'';s.onchange=()=>fillSlots(r);fillSlots(r);
+ return list.length>0;
 }
 async function loadRates(tries=3){
  try{
   const r=await(await fetch('rates.json',{cache:'no-store'})).json();
   if(!items.every(([id])=>r[keys[id]]>0))throw new Error('bad rates');
   items.forEach(i=>{i[2]=Number(r[keys[i[0]]]);const l=$(i[0]).previousElementSibling;l.textContent=l.textContent.replace(/₹[\d,]+/,'₹'+i[2].toLocaleString('en-IN'))});
-  show();const open=fillSlots(r);$('go').disabled=!open;$('m').textContent=open?'':'Orders are closed now. WhatsApp us on 6380102531';
+  show();const open=fillDates(r);$('go').disabled=!open;$('m').textContent=open?'':'Orders are closed now. WhatsApp us on 6380102531';
  }catch(e){
   console.log(e);
   if(tries>1)return setTimeout(()=>loadRates(tries-1),1500);
@@ -58,7 +81,6 @@ async function loadRates(tries=3){
  }
 }
 $('go').disabled=true;loadRates();
-for(let i=1,n=0;n<3;i++){const d=new Date();d.setDate(d.getDate()+i);if([5,6,0].includes(d.getDay())){$('dt').add(new Option(d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})));n++}}
 $('go').onclick=async()=>{
  const phone=$('ph').value.replace(/\D/g,'').slice(-10);
  if(!total())return $('m').textContent='Please choose at least one item';
