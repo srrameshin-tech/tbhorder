@@ -12,7 +12,7 @@
 <label>Name</label><input id="nm" autocomplete="name">
 <label>Phone</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel">
 <label>Delivery date</label><select id="dt"></select>
-<label>Preferred time</label><input id="tm" type="time">
+<label>Preferred time</label><select id="tm"></select>
 <label>Delivery address</label><textarea id="ad" rows="3"></textarea></section>
 <p id="m"></p><button id="go">Order on WhatsApp</button>
 <a id="wa" target="_blank" rel="noopener" hidden style="display:block;text-align:center;color:#ffd60a;padding:12px" onclick="this.hidden=false">WhatsApp not opened? Tap here</a>
@@ -39,12 +39,18 @@ const keys={cp:'chicken_plate',ck:'chicken_kg',mp:'mutton_plate',mk:'mutton_kg'}
 const total=()=>items.reduce((s,[id,,p])=>s+qty(id)*p,0);
 const show=()=>$('tot').textContent='Total ₹'+total().toLocaleString('en-IN');
 items.forEach(([id])=>$(id).oninput=show);
+const slots={lunch:['12 – 1 PM','1 – 2 PM','2 – 3 PM'],dinner:['7 – 8 PM','8 – 9 PM','9 – 10 PM']};
+function fillSlots(r){
+ const t=$('tm');t.length=0;t.add(new Option('Select time',''));
+ Object.keys(slots).forEach(k=>{if(r[k]!==false)slots[k].forEach(x=>t.add(new Option(x)))});
+ return t.length>1;
+}
 async function loadRates(tries=3){
  try{
   const r=await(await fetch('rates.json',{cache:'no-store'})).json();
   if(!items.every(([id])=>r[keys[id]]>0))throw new Error('bad rates');
   items.forEach(i=>{i[2]=Number(r[keys[i[0]]]);const l=$(i[0]).previousElementSibling;l.textContent=l.textContent.replace(/₹[\d,]+/,'₹'+i[2].toLocaleString('en-IN'))});
-  show();$('go').disabled=false;$('m').textContent='';
+  show();const open=fillSlots(r);$('go').disabled=!open;$('m').textContent=open?'':'Orders are closed now. WhatsApp us on 6380102531';
  }catch(e){
   console.log(e);
   if(tries>1)return setTimeout(()=>loadRates(tries-1),1500);
@@ -56,10 +62,10 @@ for(let i=1,n=0;n<3;i++){const d=new Date();d.setDate(d.getDate()+i);if([5,6,0].
 $('go').onclick=async()=>{
  const phone=$('ph').value.replace(/\D/g,'').slice(-10);
  if(!total())return $('m').textContent='Please choose at least one item';
- if(!$('nm').value.trim()||phone.length!==10||!$('ad').value.trim())return $('m').textContent='Please fill name, 10 digit phone and address';
+ if(!$('nm').value.trim()||!$('tm').value||phone.length!==10||!$('ad').value.trim())return $('m').textContent='Please fill name, 10 digit phone, time and address';
  $('m').textContent='';
  const lines=items.filter(([id])=>qty(id)).map(([id,n,p])=>`${n} x ${qty(id)} = ₹${qty(id)*p}`);
- const data={name:$('nm').value.trim(),phone,items:lines.join('; '),total:total(),date:$('dt').value,time:$('tm').value||'Any',address:$('ad').value.trim()};
+ const data={name:$('nm').value.trim(),phone,items:lines.join('; '),total:total(),date:$('dt').value,time:$('tm').value,address:$('ad').value.trim()};
  const key=JSON.stringify(data);if(key!==last){last=key;rid=Date.now()+'-'+Math.random().toString(36).slice(2,8)}
  $('go').disabled=true;$('m').textContent=SCRIPT_URL?'Please wait...':'';
  const no=await orderNo({...data,rid});
