@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Traditional Biriyani House – Pay</title>
+<style>:root{color-scheme:light}body{margin:0;background:#0b3d12;font-family:system-ui,sans-serif;text-align:center;color:#111}main{max-width:420px;margin:auto;padding:16px}h1{color:#ffd60a;font-family:serif;font-size:26px}section{background:#fff8e1;border:3px solid #ffd60a;border-radius:18px;padding:16px}.t{font-size:28px;font-weight:800;color:#b80d0d;margin:6px 0}a{display:block;border-radius:40px;padding:16px;background:#b80d0d;color:#fff;font-weight:700;font-size:18px;text-decoration:none}a[hidden]{display:none}img{width:100%;max-width:300px}</style></head><body><main>
+<h1>TRADITIONAL<br>BIRIYANI HOUSE</h1><section>
+<p class="t" id="amt">Scan &amp; Pay</p>
+<a id="upi" hidden>Pay with UPI app</a>
+<p>Button not working? Screenshot this QR and scan it from your gallery in any UPI app.</p>
+<img src="pay-qr.png" alt="UPI QR code">
+<p><b>SENTHAMIZH SELVI JAYAKUMAR</b><br>After paying, send the screenshot on WhatsApp.<br>Porter charge is extra.</p></section></main>
+<script>
+const q=new URLSearchParams(location.search),am=Math.floor(Number(q.get('am'))),id=(q.get('id')||'').replace(/[^A-Za-z0-9-]/g,'').slice(0,30);
+if(am>0&&am<200000){
+ document.getElementById('amt').textContent='Pay ₹'+am.toLocaleString('en-IN')+(id?' • '+id:'');
+ const a=document.getElementById('upi');a.hidden=false;
+ a.href='upi://pay?pa=paymentss@kotak&pn='+encodeURIComponent('SENTHAMIZH SELVI JAYAKUMAR')+'&am='+am+'&cu=INR&tn='+encodeURIComponent(id||'TBH order');
+}
+</script></body></html>
