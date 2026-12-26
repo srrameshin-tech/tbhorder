@@ -102,7 +102,7 @@ $('go').onclick=async()=>{
  $('go').disabled=true;$('m').textContent=SCRIPT_URL?'Please wait...':'';
  const no=await orderNo({...data,rid});
  $('go').disabled=false;$('m').textContent='';
- const text=['New Order',...(no?['Order ID: '+no]:[]),...lines,`Total: ₹${data.total} + Porter charge`,`Name: ${data.name}`,`Phone: ${phone}`,`Date: ${data.date}`,`Time: ${data.time}`,`Address: ${data.address}`].join('\n');
+ const text=['New Order',...(no?['Order ID: '+no]:[]),...lines,`Total: ₹${data.total} + Porter charge`,`Name: ${data.name}`,`Phone: ${phone}`,`Date: ${data.date}`,`Time: ${data.time}`,`Address: ${data.address}`,'',`Pay here: https://sramesh.in/tbhorder/pay.html?am=${data.total}${no?'&id='+no:''}`].join('\n');
  const w=$('wa');w.href='https://wa.me/916380102531?text='+encodeURIComponent(text);w.hidden=false;$('amt').textContent='Pay ₹'+data.total.toLocaleString('en-IN')+(no?' • '+no:'');
  $('upi').href='upi://pay?pa=paymentss@kotak&pn='+encodeURIComponent('SENTHAMIZH SELVI JAYAKUMAR')+'&am='+data.total+'&cu=INR&tn='+encodeURIComponent(no||'TBH order');
  $('pay').hidden=false;location.href=w.href;
