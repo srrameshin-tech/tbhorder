@@ -59,11 +59,11 @@ function fillSlots(r){
  const t=$('tm'),list=slotsFor(r,$('dt').value===todayLabel);t.length=0;t.add(new Option('Select time',''));
  list.forEach(x=>t.add(new Option(x)));
 }
-// only the current Fri-Sun: days and time slots already over are left out
+// this weekend and the ones after it (rates.json "weeks"); closed slots are left out
 function fillDates(r){
  cfg=r;
- const list=[];todayLabel='';
- for(let i=0;i<14;i++){
+ const list=[],weeks=Math.min(8,Math.max(1,Number(r.weeks)||2));let done=0;todayLabel='';
+ for(let i=0;i<70;i++){
   const d=new Date();d.setDate(d.getDate()+i);const w=d.getDay();
   if(![5,6,0].includes(w))continue;
   if(slotsFor(r,i===0).length){
@@ -71,7 +71,7 @@ function fillDates(r){
    const label=['Sunday','','','','','Friday','Saturday'][w]+', '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear();
    list.push(label);if(i===0)todayLabel=label;
   }
-  if(w===0&&list.length)break;
+  if(w===0&&list.length&&++done>=weeks)break;
  }
  const s=$('dt');s.length=0;list.forEach(x=>s.add(new Option(x)));
  s.value=list[0]||'';s.onchange=()=>fillSlots(r);fillSlots(r);
