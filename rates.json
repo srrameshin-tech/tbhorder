@@ -6,5 +6,10 @@
   "cutoff": 3,
   "weeks": 3,
   "lunch": true,
-  "dinner": true
+  "dinner": true,
+  "days": [
+    5,
+    6,
+    0
+  ]
 }
