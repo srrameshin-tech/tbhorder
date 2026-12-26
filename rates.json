@@ -5,5 +5,6 @@
   "mutton_kg": 2400,
   "lunch": true,
   "dinner": true,
-  "cutoff": 3
+  "cutoff": 3,
+  "weeks": 2
 }
