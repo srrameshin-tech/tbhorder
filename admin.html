@@ -7,6 +7,7 @@
 <label>Mutton 1 kg</label><input id="mutton_kg" type="number" inputmode="numeric">
 <label><input id="lunch" type="checkbox" style="width:auto"> Madhiyam (12–3 PM)</label>
 <label><input id="dinner" type="checkbox" style="width:auto"> Raathiri (7–10 PM)</label>
+<label>Ethanai weekend date kaattanum (1–8)</label><input id="weeks" type="number" inputmode="numeric" min="1" max="8">
 <label>Cut-off (delivery-ku ethanai mani neram munnadi)</label><input id="cutoff" type="number" inputmode="numeric" min="0">
 <div id="tk"><label>Token (oru thadavai mattum)</label><input id="token" type="password" autocomplete="off"></div>
 <button id="save" disabled>Save</button></section><p id="m"></p></main>
@@ -26,7 +27,7 @@ async function load(){
  try{
   const t=store.get();
   const d=t?JSON.parse(atob((await gh(t)).content)):await(await fetch('rates.json',{cache:'no-store'})).json();
-  K.forEach(k=>$(k).value=d[k]);['lunch','dinner'].forEach(k=>$(k).checked=d[k]!==false);$('cutoff').value=d.cutoff??3;$('save').disabled=false;
+  K.forEach(k=>$(k).value=d[k]);['lunch','dinner'].forEach(k=>$(k).checked=d[k]!==false);$('cutoff').value=d.cutoff??3;$('weeks').value=d.weeks??2;$('save').disabled=false;
  }catch(e){
   console.log(e);
   if(e.status===401){store.set('');say('Pudhu token podunga');return load()}
@@ -36,7 +37,7 @@ async function load(){
 $('save').onclick=async()=>{
  const token=store.get()||$('token').value.trim();
  const d={};K.forEach(k=>d[k]=Number($(k).value));
- d.cutoff=Math.max(0,Number($('cutoff').value)||0);d.lunch=$('lunch').checked;d.dinner=$('dinner').checked;
+ d.cutoff=Math.max(0,Number($('cutoff').value)||0);d.weeks=Math.min(8,Math.max(1,Number($('weeks').value)||2));d.lunch=$('lunch').checked;d.dinner=$('dinner').checked;
  if(!token)return say('Token podunga');
  if(!K.every(k=>Number.isInteger(d[k])&&d[k]>0))return say('Ella rate-um sariya podunga');
  if(!confirm(K.map(k=>$(k).previousElementSibling.textContent+': ₹'+d[k]).join('\n')+'\nMadhiyam: '+(d.lunch?'ON':'OFF')+'\nRaathiri: '+(d.dinner?'ON':'OFF')))return;
