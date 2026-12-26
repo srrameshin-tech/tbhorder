@@ -3,8 +3,8 @@
   "chicken_kg": 1550,
   "mutton_plate": 350,
   "mutton_kg": 2400,
-  "lunch": true,
-  "dinner": true,
   "cutoff": 3,
-  "weeks": 2
+  "weeks": 3,
+  "lunch": true,
+  "dinner": true
 }
