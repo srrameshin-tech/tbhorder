@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Traditional Biriyani House – Order</title>
 <meta name="claude:search" content="Order form for Traditional Biriyani House. A customer picks chicken or mutton biriyani by plate or kg, enters delivery details and sends the order on WhatsApp. Green and gold design.">
-<style>:root{color-scheme:light}body{margin:0;background:#0b3d12;font-family:system-ui,sans-serif;color:#1b1b1b}main{max-width:460px;margin:auto;padding:16px}h1{color:#ffd60a;text-align:center;font-family:serif;margin:8px 0}p.s{color:#fff;text-align:center;margin:4px 0 14px}section{background:#fff8e1;border:3px solid #ffd60a;border-radius:18px;padding:14px;margin-bottom:12px}label{display:block;font-weight:600;margin:10px 0 4px}input,select,textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111}.t{font-size:26px;font-weight:800;color:#b80d0d;text-align:center}button{width:100%;border:0;border-radius:40px;padding:16px;font-size:18px;font-weight:700;background:#128c4a;color:#fff}#m{color:#ffd60a;text-align:center;min-height:22px}a[hidden]{display:none!important}</style></head><body><main>
+<style>:root{color-scheme:light}body{margin:0;background:#0b3d12;font-family:system-ui,sans-serif;color:#1b1b1b}main{max-width:460px;margin:auto;padding:16px}h1{color:#ffd60a;text-align:center;font-family:serif;margin:8px 0}p.s{color:#fff;text-align:center;margin:4px 0 14px}section{background:#fff8e1;border:3px solid #ffd60a;border-radius:18px;padding:14px;margin-bottom:12px}label{display:block;font-weight:600;margin:10px 0 4px}input,select,textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111}.t{font-size:26px;font-weight:800;color:#b80d0d;text-align:center}button{width:100%;border:0;border-radius:40px;padding:16px;font-size:18px;font-weight:700;background:#128c4a;color:#fff}#m{color:#ffd60a;text-align:center;min-height:22px}a[hidden],section[hidden]{display:none!important}</style></head><body><main>
 <h1>TRADITIONAL<br>BIRIYANI HOUSE</h1><p class="s">Served with Raitha &amp; Egg • Fri | Sat | Sun</p>
 <section>
 <label>Chicken – plates (₹230)</label><input id="cp" type="number" min="0" inputmode="numeric" value="0">
@@ -16,6 +16,12 @@
 <label>Delivery address</label><textarea id="ad" rows="3"></textarea></section>
 <p id="m"></p><button id="go">Order on WhatsApp</button>
 <a id="wa" target="_blank" rel="noopener" hidden style="display:block;text-align:center;color:#ffd60a;padding:12px" onclick="this.hidden=false">WhatsApp not opened? Tap here</a>
+<section id="pay" hidden style="text-align:center">
+<p class="t" id="amt"></p>
+<a id="upi" style="display:block;border-radius:40px;padding:16px;background:#b80d0d;color:#fff;font-weight:700;font-size:18px;text-decoration:none">Pay with UPI app</a>
+<p>Button not working? Screenshot this QR and scan it from your gallery in any UPI app.</p>
+<img src="pay-qr.png" alt="UPI QR code" style="width:100%;max-width:300px">
+<p><b>SENTHAMIZH SELVI JAYAKUMAR</b><br>After paying, send the screenshot on WhatsApp.<br>Porter charge is extra.</p></section>
 <p class="s">Porter delivery charge extra • FSSAI 22422011000724</p></main>
 <script>
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwJDyTBjHTxhXGi9gh8gqfHVcQicJthS2uYpjsbscHCfliC2DUVcIEIt8_UfS2kSSK5/exec'; // Apps Script web app link
@@ -38,7 +44,7 @@ const qty=id=>Math.max(0,Math.floor(Number($(id).value)||0));
 const keys={cp:'chicken_plate',ck:'chicken_kg',mp:'mutton_plate',mk:'mutton_kg'};
 const total=()=>items.reduce((s,[id,,p])=>s+qty(id)*p,0);
 const show=()=>$('tot').textContent='Total ₹'+total().toLocaleString('en-IN');
-items.forEach(([id])=>$(id).oninput=show);
+items.forEach(([id])=>$(id).oninput=()=>{show();$('pay').hidden=true});
 const slots={lunch:['12 – 1 PM','1 – 2 PM','2 – 3 PM'],dinner:['7 – 8 PM','8 – 9 PM','9 – 10 PM']};
 const startHour=[12,13,14,19,20,21];
 const allSlots=Object.values(slots).flat();
@@ -97,6 +103,8 @@ $('go').onclick=async()=>{
  const no=await orderNo({...data,rid});
  $('go').disabled=false;$('m').textContent='';
  const text=['New Order',...(no?['Order ID: '+no]:[]),...lines,`Total: ₹${data.total} + Porter charge`,`Name: ${data.name}`,`Phone: ${phone}`,`Date: ${data.date}`,`Time: ${data.time}`,`Address: ${data.address}`].join('\n');
- const w=$('wa');w.href='https://wa.me/916380102531?text='+encodeURIComponent(text);w.hidden=false;location.href=w.href;
+ const w=$('wa');w.href='https://wa.me/916380102531?text='+encodeURIComponent(text);w.hidden=false;$('amt').textContent='Pay ₹'+data.total.toLocaleString('en-IN')+(no?' • '+no:'');
+ $('upi').href='upi://pay?pa=paymentss@kotak&pn='+encodeURIComponent('SENTHAMIZH SELVI JAYAKUMAR')+'&am='+data.total+'&cu=INR&tn='+encodeURIComponent(no||'TBH order');
+ $('pay').hidden=false;location.href=w.href;
 };
 </script></body></html>
